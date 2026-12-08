@@ -8,8 +8,9 @@ use crate::app::App;
 pub fn handle_key(app: &mut App, key: KeyEvent, content_height: u16) {
     match (key.modifiers, key.code) {
         // Quit.
-        (KeyModifiers::CONTROL, KeyCode::Char('c' | 'd'))
-        | (KeyModifiers::NONE, KeyCode::Esc) => app.quit(),
+        (KeyModifiers::CONTROL, KeyCode::Char('c' | 'd')) | (KeyModifiers::NONE, KeyCode::Esc) => {
+            app.quit();
+        }
 
         // Navigation.
         (KeyModifiers::NONE | KeyModifiers::SHIFT, KeyCode::Left) => app.move_left(),

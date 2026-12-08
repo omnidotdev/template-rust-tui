@@ -8,7 +8,10 @@ use ratatui::{Terminal, backend::CrosstermBackend};
 use crate::{app::App, error::Result, events::handle_event, ui::render};
 
 /// Run the TUI event loop.
-pub async fn run(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>, mut app: App) -> Result<()> {
+pub async fn run(
+    terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
+    mut app: App,
+) -> Result<()> {
     while app.running {
         // Calculate content height from terminal size.
         // Layout: header (3) + content (flexible) + input (3).
