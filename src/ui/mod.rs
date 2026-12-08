@@ -71,8 +71,5 @@ pub fn render(frame: &mut Frame, app: &mut App) {
         .chars()
         .count()
         .min(usize::from(u16::MAX)) as u16;
-    frame.set_cursor_position(Position::new(
-        chunks[2].x + 1 + cursor_x,
-        chunks[2].y + 1,
-    ));
+    frame.set_cursor_position(Position::new(chunks[2].x + 1 + cursor_x, chunks[2].y + 1));
 }
