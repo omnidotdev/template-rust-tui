@@ -13,6 +13,9 @@ permissions:
 
 jobs:
   release:
+    # Runs in projects scaffolded from this template, not in the template repo
+    # itself: the template has no version of its own to release
+    if: ${{ !github.event.repository.is_template }}
     uses: omnidotdev/.github/.github/workflows/release.yml@master
     secrets: inherit
     with:
@@ -22,11 +25,12 @@ jobs:
       publish-script: "echo \"Publishing {{project-name}}@$(jq -r '.version' package.json)\""
       pr-title: "chore(release): version packages"
       commit-message: "chore(release): version packages"
+      version-commit-files: CHANGELOG.md Cargo.toml package.json
 
   build:
     name: Build ${{ matrix.target }} 🔨
     needs: release
-    if: needs.release.outputs.published == 'true' || github.event_name == 'workflow_dispatch'
+    if: needs.release.outputs.published == 'true' || needs.release.outputs.version-commit == 'true' || github.event_name == 'workflow_dispatch'
     timeout-minutes: 30
     strategy:
       matrix:
@@ -62,13 +66,13 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: {{binary-name}}-${{ matrix.target }}
-          path: {{binary-name}}-${{ matrix.target }}.tar.gz
+          name: "{{binary-name}}-${{ matrix.target }}"
+          path: "{{binary-name}}-${{ matrix.target }}.tar.gz"
 
   publish:
     name: Create GitHub Release
     needs: [release, build]
-    if: needs.release.outputs.published == 'true' || github.event_name == 'workflow_dispatch'
+    if: needs.release.outputs.published == 'true' || needs.release.outputs.version-commit == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -98,7 +102,7 @@ jobs:
           echo "${BODY}" >> "$GITHUB_OUTPUT"
           echo "${EOF}" >> "$GITHUB_OUTPUT"
       - name: Create Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
           name: v${{ steps.version.outputs.version }}
